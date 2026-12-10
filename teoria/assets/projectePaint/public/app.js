@@ -556,3 +556,18 @@ function positiveNumber(value, fallback) {
   const number = Number(value);
   return Number.isFinite(number) && number > 0 ? number : fallback;
 }
+
+// The "?" button opens the popup with the architecture diagram.
+const helpDialog = document.querySelector("#help-dialog");
+document.querySelector("#help-button").addEventListener("click", () => {
+  // Mark the panel of the source that is selected now.
+  for (const panel of helpDialog.querySelectorAll(".arch-panel")) {
+    panel.classList.toggle("active", panel.dataset.source === modelSource);
+  }
+  helpDialog.showModal();
+});
+document.querySelector("#help-close").addEventListener("click", () => helpDialog.close());
+// A click outside the popup closes it.
+helpDialog.addEventListener("click", (event) => {
+  if (event.target === helpDialog) helpDialog.close();
+});

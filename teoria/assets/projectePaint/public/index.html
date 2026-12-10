@@ -14,9 +14,12 @@
             <h1>AI Canvas</h1>
             <p>700 x 400 pixels</p>
           </div>
-          <button id="clear-button" class="icon-button" type="button" title="Clear canvas" aria-label="Clear canvas">
-            <span>Clear canvas</span>
-          </button>
+          <div class="toolbar-buttons">
+            <button id="help-button" class="help-button" type="button" title="How this app works" aria-label="How this app works">?</button>
+            <button id="clear-button" class="icon-button" type="button" title="Clear canvas" aria-label="Clear canvas">
+              <span>Clear canvas</span>
+            </button>
+          </div>
         </div>
         <div class="canvas-frame">
           <canvas id="drawing-canvas" width="700" height="400"></canvas>
@@ -66,6 +69,48 @@
         </aside>
       </div>
     </main>
+
+    <dialog id="help-dialog" class="help-dialog" aria-labelledby="help-title">
+      <div class="help-header">
+        <h2 id="help-title">How this app works</h2>
+        <button id="help-close" class="small-button" type="button">Close</button>
+      </div>
+      <div class="help-body">
+        <p>The loop and the drawing functions always run in the page. Only the place of the model changes. Dashed frames are machines, blue boxes are this project's code and the amber box is the model.</p>
+        <div class="arch">
+          <section class="arch-panel" data-source="browser">
+            <h3>In this browser</h3>
+            <div class="arch-machine">
+              <span class="arch-label">Your computer</span>
+              <div class="arch-frame">
+                <span class="arch-label">Browser</span>
+                <div class="arch-box">Page<small>loop and functions · public/app.js, tools.js</small></div>
+                <div class="arch-arrow">↓<small>callModel · public/llm.js</small></div>
+                <div class="arch-box model">Model<small>runs here with WebGPU</small></div>
+              </div>
+            </div>
+          </section>
+          <section class="arch-panel" data-source="server">
+            <h3>Through the server</h3>
+            <div class="arch-machine">
+              <span class="arch-label">Your computer</span>
+              <div class="arch-frame">
+                <span class="arch-label">Browser</span>
+                <div class="arch-box">Page<small>loop and functions · public/app.js, tools.js</small></div>
+              </div>
+              <div class="arch-arrow">↓<small>POST /api/chat · messages, tools</small></div>
+              <div class="arch-box">server.js<small>relay: adds the model name and the key</small></div>
+            </div>
+            <div class="arch-arrow">↓<small>Internet + key</small></div>
+            <div class="arch-machine">
+              <span class="arch-label">Provider</span>
+              <div class="arch-box model">Model<small>course proxy, or Ollama on your computer</small></div>
+            </div>
+          </section>
+        </div>
+        <p class="arch-note">In both cases server.js sends the files of the page. It never runs a function: the functions draw on the canvas, which is in the browser.</p>
+      </div>
+    </dialog>
 
     <script src="/app.js" type="module"></script>
   </body>

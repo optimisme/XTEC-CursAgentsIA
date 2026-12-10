@@ -14,9 +14,12 @@
             <h1>Lab inventory</h1>
             <p id="model-status">Connecting...</p>
           </div>
-          <button id="clear-button" class="icon-button" type="button">
-            <span>Clear form</span>
-          </button>
+          <div class="toolbar-buttons">
+            <button id="help-button" class="help-button" type="button" title="How this app works" aria-label="How this app works">?</button>
+            <button id="clear-button" class="icon-button" type="button">
+              <span>Clear form</span>
+            </button>
+          </div>
         </div>
         <div class="form-frame">
           <form id="item-form" class="item-form" novalidate>
@@ -99,6 +102,39 @@
         </form>
       </aside>
     </main>
+
+    <dialog id="help-dialog" class="help-dialog" aria-labelledby="help-title">
+      <div class="help-header">
+        <h2 id="help-title">How this app works</h2>
+        <button id="help-close" class="icon-button" type="button">Close</button>
+      </div>
+      <div class="help-body">
+        <p>The page only shows. The loop and the functions run in the server, because the functions validate and save data. Dashed frames are machines, blue boxes are this project's code and the amber box is the model.</p>
+        <div class="arch">
+          <section class="arch-panel">
+            <div class="arch-machine">
+              <span class="arch-label">Your computer</span>
+              <div class="arch-frame">
+                <span class="arch-label">Browser</span>
+                <div class="arch-box">Page<small>shows the form and each call · public/app.js</small></div>
+              </div>
+              <div class="arch-arrow">↓<small>POST /api/chat · the text and the current form</small></div>
+              <div class="arch-frame">
+                <span class="arch-label">Node server</span>
+                <div class="arch-box">Loop and functions<small>server/app.js, server/tools.js · validation</small></div>
+                <div class="arch-box data">Data<small>server/data/locations.json · data/inventory.json</small></div>
+              </div>
+            </div>
+            <div class="arch-arrow">↓<small>callModel · server/llm.js · messages, tools (+ key)</small></div>
+            <div class="arch-machine">
+              <span class="arch-label">Course proxy, or Ollama on your computer</span>
+              <div class="arch-box model">Model<small>chosen in server/settings.env</small></div>
+            </div>
+          </section>
+        </div>
+        <p class="arch-note">The model proposes the values; the server validates them and saves the inventory. The key never reaches the browser.</p>
+      </div>
+    </dialog>
 
     <script src="/app.js" type="module"></script>
   </body>

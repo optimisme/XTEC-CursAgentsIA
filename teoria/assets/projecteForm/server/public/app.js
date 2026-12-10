@@ -408,3 +408,14 @@ function setBusy(busy) {
   sendButton.classList.toggle("stop", isBusy);
   chatForm.classList.toggle("busy", isBusy);
 }
+
+// The "?" button opens the popup with the architecture diagram.
+const helpDialog = document.querySelector("#help-dialog");
+document.querySelector("#help-button").addEventListener("click", () => {
+  helpDialog.showModal();
+});
+document.querySelector("#help-close").addEventListener("click", () => helpDialog.close());
+// A click outside the popup closes it.
+helpDialog.addEventListener("click", (event) => {
+  if (event.target === helpDialog) helpDialog.close();
+});
