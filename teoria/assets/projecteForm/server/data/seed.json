@@ -1,0 +1,7 @@
+{
+  "items": [
+    { "id": 1, "name": "Cable tester", "category": "tester", "quantity": 2, "locationId": 3, "locationName": "Cabinet B drawer 1", "condition": "good", "notes": "" },
+    { "id": 2, "name": "8-port switch", "category": "switch", "quantity": 6, "locationId": 5, "locationName": "Rack 1", "condition": "good", "notes": "" },
+    { "id": 3, "name": "RJ45 connectors", "category": "cable", "quantity": 200, "locationId": 2, "locationName": "Cabinet A shelf 2", "condition": "new", "notes": "Two bags of 100" }
+  ]
+}

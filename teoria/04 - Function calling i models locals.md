@@ -323,7 +323,7 @@ A `teoria/assets/` hi ha dues aplicacions web ja fetes que fan servir *function 
 | Exemple | Carpeta | Adreça | On és el model | Què fa |
 |---|---|---|---|---|
 | Paint | `projectePaint` | <http://localhost:3000> | Dins del navegador o, a través del servidor, al proxy del curs o a Ollama | Converteix una frase en crides a funcions de dibuix: el model tria la funció i els arguments, i la pàgina dibuixa al canvas |
-| Formulari | `projecteForm` | <http://localhost:3001> | Al proxy del curs o a Ollama, a través del servidor | Omple un formulari d'incidències a partir d'un text: el model proposa els valors i el servidor els valida |
+| Formulari | `projecteForm` | <http://localhost:3001> | Al proxy del curs o a Ollama, a través del servidor | Omple l'inventari del laboratori de xarxes (material i on es guarda) a partir d'un text: el model proposa els valors i el servidor els valida |
 
 Les peticions s'escriuen en anglès: els models petits les entenen millor. Mentre una petició està en marxa, el botó **Send** passa a ser **Stop** i la talla.
 
@@ -410,7 +410,7 @@ sequenceDiagram
   N->>S: 1 · POST /api/chat (la frase i el formulari actual)
   loop mentre el model respongui amb tool_calls
     S->>M: 2 · callModel: messages + tools
-    M-->>S: 3 · tool_calls: fill_incident_form({...})
+    M-->>S: 3 · tool_calls: fill_item_form({...})
     S->>T: TOOLS[name](args)
     T-->>S: resultat o error de validació
     S->>S: 4 · afegeix el missatge tool
@@ -432,15 +432,16 @@ change the canvas background to gray
 
 Quan acabis, **Delete model** esborra el model de la memòria cau del navegador, després de demanar confirmació, i allibera l'espai.
 
-Al formulari, omple primer una incidència a mà i prem **Add to list**: és l'aplicació tradicional. Després escriu-la en una frase i deixa que l'ompli el model:
+Al formulari, registra primer un material a mà i prem **Add to inventory**: és l'aplicació tradicional. Després escriu-lo en una frase i deixa que l'ompli el model:
 
 ```text
-Marc arrived 20 minutes late today and did not bring his laptop.
-Marc will be absent tomorrow.
-Pol forgot his material again on 2026-12-03. Add it to the list.
+We have 12 Cat6 patch cables of 2 meters in cabinet A, shelf 1
+Put 4 access points in the red box
+Put a new 24-port switch in rack 1 and save it
+Where are the cable testers?
 ```
 
-La segona té una data futura: el servidor la rebutja i el model ho explica. La tercera omple i desa en una sola petició. A la conversa de la pàgina es veu cada crida amb els seus arguments i si el servidor l'ha acceptada.
+La segona anomena un lloc que no existeix: el servidor la rebutja i el model ho explica. La tercera omple i desa en una sola petició. A la quarta el model no omple res: consulta l'inventari amb `find_item` i respon amb el que hi troba. El que ja és a l'inventari també es canvia des de la conversa («We now have 8 cable testers», «Remove the 8-port switches from the inventory»): el model busca l'element amb `find_item` i després crida `update_item` o `remove_item` amb el seu identificador. A la conversa de la pàgina es veu cada crida amb els seus arguments i si el servidor l'ha acceptada.
 
 ---
 

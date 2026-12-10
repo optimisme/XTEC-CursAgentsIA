@@ -1,0 +1,10 @@
+{
+  "locations": [
+    { "id": 1, "name": "Cabinet A shelf 1" },
+    { "id": 2, "name": "Cabinet A shelf 2" },
+    { "id": 3, "name": "Cabinet B drawer 1" },
+    { "id": 4, "name": "Cabinet B drawer 2" },
+    { "id": 5, "name": "Rack 1" },
+    { "id": 6, "name": "Teacher desk" }
+  ]
+}

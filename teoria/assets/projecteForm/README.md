@@ -1,10 +1,10 @@
-# Function Calling Form
+# Function Calling Inventory
 
-Node.js and Express server with a web UI on port 3001. The teacher writes what happened in free text and the model fills an incident form with OpenAI-compatible function calls.
+Node.js and Express server with a web UI on port 3001. It keeps the inventory of a networking lab: what material there is and where it is stored. The teacher writes it in free text and the model fills the form with OpenAI-compatible function calls.
 
-It shows a use of function calling that the other examples do not cover: **extracting structured data from text**. The model never writes the form. It asks for `fill_incident_form` with five arguments, and the server validates every one before accepting them.
+It shows a use of function calling that the other examples do not cover: **extracting structured data from text**. The model never writes the form. It asks for `fill_item_form` with its arguments, and the server validates every one before accepting them. It can also read the data: `find_item` answers where something is.
 
-The form also works the traditional way, without the model: choose the student, the date, the type and the severity, write the description and press **Add to list**. Use it first to show what the application does, and then let the model fill the same form from a sentence.
+The form also works the traditional way, without the model: write the material, choose the category, the quantity, the place and the condition, and press **Add to inventory**. Use it first to show what the application does, and then let the model fill the same form from a sentence.
 
 ## Development
 
@@ -51,31 +51,36 @@ With local Ollama the reasoning makes a request take up to two minutes. Use `REA
 
 | Function | What it does |
 |---|---|
-| `get_student_by_name({ name })` | Returns the student. Accents and capital letters do not matter |
-| `fill_incident_form({ studentId, date, type, severity, description })` | Fills the whole form if every field is valid |
+| `get_location_by_name({ name })` | Returns the storage location. The order of the words, accents and capital letters do not matter |
+| `find_item({ query })` | Searches the saved inventory by a word of the name or the category. Returns each item with its id |
+| `fill_item_form({ name, category, quantity, locationId, condition, notes })` | Fills the whole form if every field is valid |
 | `update_form_field({ field, value })` | Changes one field of a form that is already filled |
 | `clear_form()` | Empties the form |
-| `add_to_list()` | Saves the filled form in the list, like the **Add to list** button |
+| `add_to_inventory()` | Saves the filled form in the inventory, like the **Add to inventory** button |
+| `update_item({ id, field, value })` | Changes one field of a saved item, with the same validation |
+| `remove_item({ id })` | Deletes one saved item. It cannot be undone |
 
 Validation rules, all in `server/tools.js`:
 
-- `studentId`: the integer id of a student in `server/data/students.json`.
-- `date`: `YYYY-MM-DD`, a real calendar date, never in the future.
-- `type`: `late`, `absence`, `behaviour`, `missing_material` or `other`.
-- `severity`: `low`, `medium` or `high`.
-- `description`: a non-empty string of at most 200 characters.
+- `name`: a non-empty string of at most 80 characters.
+- `category`: `switch`, `router`, `access_point`, `cable`, `tool`, `tester` or `other`.
+- `quantity`: an integer of 1 or more.
+- `locationId`: the integer id of a location in `server/data/locations.json`.
+- `condition`: `new`, `good` or `damaged`.
+- `notes`: optional, at most 200 characters.
 
 The functions never throw. An invalid call returns `{ error, invalidFields, nextStep }` and goes back to the model as a `tool` message. `nextStep` tells the model whether it can fix the call itself or has to ask the teacher.
 
-## Saved incidents
+## Saved inventory
 
-When the five fields are filled, by hand or by the model, the **Add to list** button saves the form and empties it for the next incident. The list is shown under the form, newest first, and **Clear list** deletes it.
+When the form is filled, by hand or by the model, the **Add to inventory** button saves it and empties the form for the next item. The inventory is shown under the form, newest first, and **Clear inventory** deletes it.
 
-- The list is stored in `data/incidents.json`, so it is still there after the server restarts. The file is in `.gitignore`.
-- It is outside `server/` on purpose: `npm run dev` restarts the server when a file in `server/` changes.
-- The button and the `add_to_list` function do the same thing. The server validates the form again before it saves it, with the same rules, because it arrives from the browser.
-- The model can fill and save in one request ("... Add it to the list."): it calls `get_student_by_name`, `fill_incident_form` and `add_to_list` one after the other.
-- Whether to save is the model's decision: the system message and the result of `fill_incident_form` tell it to call `add_to_list` only when the teacher asks. With `REASONING_EFFORT="none"` the small local model ignores this and saves every incident it fills; with reasoning on it does not.
+- It starts with the three items of `server/data/seed.json`. From the first change it is stored in `data/inventory.json`, which is in `.gitignore`.
+- That file is outside `server/` on purpose: `npm run dev` restarts the server when a file in `server/` changes.
+- The button and the `add_to_inventory` function do the same thing. The server validates the form again before it saves it, with the same rules, because it arrives from the browser.
+- The model can fill and save in one request ("... and save it"): it calls `get_location_by_name`, `fill_item_form` and `add_to_inventory` one after the other.
+- A saved item is changed or removed only from the conversation: the model calls `find_item` to get the id and then `update_item` or `remove_item`. The page has no button for it.
+- Whether to save is the model's decision: the system message and the result of `fill_item_form` tell it to call `add_to_inventory` only when the teacher asks. A small local model does not always follow this.
 
 ## Stopping a request
 
@@ -85,9 +90,10 @@ While a request is running, the **Send** button becomes **Stop**. The page close
 
 - **The page**: each function call appears in the conversation with its arguments and `Accepted` or `Rejected`. Rejected fields are marked in the form with the reason.
 - **The terminal**: the same loop as the command-line tool of session 04 (`REQUEST SENT TO MODEL`, `TOOL CALL DETECTED`, `FUNCTION EXECUTED`, `TOOL RESULT SENT BACK TO MODEL`, `FINAL MODEL RESPONSE`).
-- **Today's date**: the system message is built on every request with the current date, so the model can turn "yesterday" or "last Friday" into a real date.
-- **The form is not server state**: the browser keeps the form and sends it back with each request, with the changes made by hand. Only the saved list lives in the server.
-- **The same validation for both**: a form filled by hand is checked by the server when it is added to the list, with the rules the model has to pass. Try a date in the future.
+- **Text to numbers and lists**: "a dozen", "drawer 2 of cabinet B" or "brand new" become an integer, a location id and a value of a closed list.
+- **One text, one item**: "3 crimping tools, one of them damaged" does not fit the form. See what the model does with it.
+- **The form is not server state**: the browser keeps the form and sends it back with each request, with the changes made by hand. Only the saved inventory lives in the server.
+- **The same validation for both**: a form filled by hand is checked by the server when it is added to the inventory, with the rules the model has to pass. Try a quantity of 0.
 
 ## Test prompts
 

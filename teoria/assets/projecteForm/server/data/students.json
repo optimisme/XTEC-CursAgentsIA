@@ -1,8 +1,0 @@
-{
-  "students": [
-    { "id": 1, "name": "Júlia", "group": "1r DAW" },
-    { "id": 2, "name": "Marc", "group": "1r DAW" },
-    { "id": 3, "name": "Aina", "group": "2n DAW" },
-    { "id": 4, "name": "Pol", "group": "2n DAW" }
-  ]
-}

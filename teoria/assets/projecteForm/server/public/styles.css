@@ -316,7 +316,7 @@ textarea:disabled {
   background: #f8fafc;
 }
 
-.incident-form {
+.item-form {
   display: grid;
   gap: 16px;
   max-width: 720px;
@@ -421,7 +421,7 @@ textarea:disabled {
   }
 }
 
-.students-card {
+.locations-card {
   max-width: 720px;
   margin: 18px auto 0;
   padding: 16px 22px;
@@ -430,12 +430,12 @@ textarea:disabled {
   border-radius: 8px;
 }
 
-.students-card h2 {
+.locations-card h2 {
   margin: 0 0 10px;
   font-size: 14px;
 }
 
-.students-list {
+.locations-list {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -444,7 +444,7 @@ textarea:disabled {
   list-style: none;
 }
 
-.students-list li {
+.locations-list li {
   padding: 5px 10px;
   border: 1px solid #b7ded9;
   border-radius: 999px;
@@ -513,7 +513,7 @@ textarea:disabled {
   text-align: center;
 }
 
-.incidents-list {
+.inventory-list {
   display: grid;
   gap: 8px;
   margin: 0;
@@ -521,20 +521,20 @@ textarea:disabled {
   list-style: none;
 }
 
-.incidents-list li {
+.inventory-list li {
   padding: 10px 12px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: #f9fafb;
 }
 
-.incident-summary {
+.item-summary {
   font-size: 13px;
   font-weight: 650;
   color: #374151;
 }
 
-.incident-description {
+.item-notes {
   margin-top: 4px;
   font-size: 14px;
 }

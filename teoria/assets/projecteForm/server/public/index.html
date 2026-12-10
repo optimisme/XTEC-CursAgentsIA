@@ -3,15 +3,15 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Function Calling Form</title>
+    <title>Function Calling Inventory</title>
     <link rel="stylesheet" href="/styles.css">
   </head>
   <body>
     <main class="app-shell">
-      <section class="form-pane" aria-label="Incident form">
+      <section class="form-pane" aria-label="Inventory form">
         <div class="canvas-toolbar">
           <div>
-            <h1>Incident form</h1>
+            <h1>Lab inventory</h1>
             <p id="model-status">Connecting...</p>
           </div>
           <button id="clear-button" class="icon-button" type="button">
@@ -19,59 +19,65 @@
           </button>
         </div>
         <div class="form-frame">
-          <form id="incident-form" class="incident-form" novalidate>
-            <p id="form-status" class="form-status" role="status">Empty. Fill it by hand or describe the incident to the AI.</p>
+          <form id="item-form" class="item-form" novalidate>
+            <p id="form-status" class="form-status" role="status">Empty. Fill it by hand or describe the material to the AI.</p>
 
-            <div class="field" data-field="studentId">
-              <label for="field-student">Student</label>
-              <select id="field-student"></select>
+            <div class="field" data-field="name">
+              <label for="field-name">Material</label>
+              <input id="field-name" type="text" maxlength="80">
               <p class="field-error" hidden></p>
             </div>
 
             <div class="field-row">
-              <div class="field" data-field="date">
-                <label for="field-date">Date</label>
-                <input id="field-date" type="date">
+              <div class="field" data-field="category">
+                <label for="field-category">Category</label>
+                <select id="field-category"></select>
                 <p class="field-error" hidden></p>
               </div>
-              <div class="field" data-field="type">
-                <label for="field-type">Type</label>
-                <select id="field-type"></select>
+              <div class="field" data-field="quantity">
+                <label for="field-quantity">Quantity</label>
+                <input id="field-quantity" type="number" min="1" step="1">
                 <p class="field-error" hidden></p>
               </div>
-              <div class="field" data-field="severity">
-                <label for="field-severity">Severity</label>
-                <select id="field-severity"></select>
+              <div class="field" data-field="condition">
+                <label for="field-condition">Condition</label>
+                <select id="field-condition"></select>
                 <p class="field-error" hidden></p>
               </div>
             </div>
 
-            <div class="field" data-field="description">
-              <label for="field-description">Description</label>
-              <textarea id="field-description" rows="3" maxlength="200"></textarea>
+            <div class="field" data-field="locationId">
+              <label for="field-location">Stored in</label>
+              <select id="field-location"></select>
+              <p class="field-error" hidden></p>
+            </div>
+
+            <div class="field" data-field="notes">
+              <label for="field-notes">Notes (optional)</label>
+              <textarea id="field-notes" rows="2" maxlength="200"></textarea>
               <p class="field-error" hidden></p>
             </div>
 
             <p id="allowed-values" class="allowed-values"></p>
 
             <div class="form-actions">
-              <button id="add-button" class="primary-button" type="button" disabled>Add to list</button>
+              <button id="add-button" class="primary-button" type="button" disabled>Add to inventory</button>
             </div>
           </form>
 
-          <section class="list-card" aria-labelledby="incidents-title">
+          <section class="list-card" aria-labelledby="inventory-title">
             <div class="list-header">
-              <h2 id="incidents-title">Saved incidents <span id="incidents-count" class="count-badge">0</span></h2>
-              <button id="clear-list-button" class="icon-button" type="button" disabled>Clear list</button>
+              <h2 id="inventory-title">Inventory <span id="inventory-count" class="count-badge">0</span></h2>
+              <button id="clear-list-button" class="icon-button" type="button" disabled>Clear inventory</button>
             </div>
-            <p id="incidents-empty" class="allowed-values">No incidents yet. Fill the form and press "Add to list".</p>
-            <ol id="incidents-list" class="incidents-list"></ol>
+            <p id="inventory-empty" class="allowed-values">Nothing yet. Fill the form and press "Add to inventory".</p>
+            <ol id="inventory-list" class="inventory-list"></ol>
           </section>
 
-          <section class="students-card" aria-labelledby="students-title">
-            <h2 id="students-title">Students you can write about</h2>
-            <ul id="students-list" class="students-list"></ul>
-            <p class="allowed-values">Any other name is rejected by get_student_by_name. The list is in server/data/students.json.</p>
+          <section class="locations-card" aria-labelledby="locations-title">
+            <h2 id="locations-title">Storage locations</h2>
+            <ul id="locations-list" class="locations-list"></ul>
+            <p class="allowed-values">Any other place is rejected by get_location_by_name. The list is in server/data/locations.json.</p>
           </section>
         </div>
       </section>
@@ -86,7 +92,7 @@
           <textarea
             id="prompt-input"
             rows="4"
-            placeholder="Marc arrived 20 minutes late today and did not bring his laptop."
+            placeholder="We have 12 Cat6 patch cables in cabinet A shelf 1"
             autocomplete="off"
           ></textarea>
           <button id="send-button" type="submit">Send</button>

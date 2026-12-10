@@ -6,19 +6,20 @@ const clearButton = document.querySelector("#clear-button");
 const modelStatus = document.querySelector("#model-status");
 const formStatus = document.querySelector("#form-status");
 const allowedValues = document.querySelector("#allowed-values");
-const studentsList = document.querySelector("#students-list");
+const locationsList = document.querySelector("#locations-list");
 const addButton = document.querySelector("#add-button");
 const clearListButton = document.querySelector("#clear-list-button");
-const incidentsList = document.querySelector("#incidents-list");
-const incidentsEmpty = document.querySelector("#incidents-empty");
-const incidentsCount = document.querySelector("#incidents-count");
+const inventoryList = document.querySelector("#inventory-list");
+const inventoryEmpty = document.querySelector("#inventory-empty");
+const inventoryCount = document.querySelector("#inventory-count");
 
 const FIELD_INPUTS = {
-  studentId: document.querySelector("#field-student"),
-  date: document.querySelector("#field-date"),
-  type: document.querySelector("#field-type"),
-  severity: document.querySelector("#field-severity"),
-  description: document.querySelector("#field-description"),
+  name: document.querySelector("#field-name"),
+  category: document.querySelector("#field-category"),
+  quantity: document.querySelector("#field-quantity"),
+  locationId: document.querySelector("#field-location"),
+  condition: document.querySelector("#field-condition"),
+  notes: document.querySelector("#field-notes"),
 };
 
 const MAX_CHAT_ITEMS = 25;
@@ -26,7 +27,7 @@ const MAX_HISTORY_MESSAGES = 10;
 const history = [];
 let currentForm = null;
 let isConfigured = true;
-let students = [];
+let locations = [];
 
 // The traditional way: the teacher fills the fields by hand. Every change updates the
 // form that is sent to the server, so the AI and the teacher work on the same data.
@@ -40,8 +41,8 @@ for (const fieldInput of Object.values(FIELD_INPUTS)) {
 }
 
 loadSettings();
-loadIncidents();
-addMessage("assistant", "Describe an incident in English and I will fill the form with function calls.");
+loadInventory();
+addMessage("assistant", "Describe the material in English and I will fill the form with function calls. You can also ask where something is.");
 
 // Sends the text and the current form to the server, and shows what the model returns.
 // True while a request is running: the Send button then works as Stop.
@@ -81,8 +82,8 @@ chatForm.addEventListener("submit", async (event) => {
 
     addToolCallTrace(payload.toolCalls || []);
     renderForm(payload.form, payload.invalidFields || [], payload.rejectedValues);
-    if (payload.incidents) {
-      renderIncidents(payload.incidents);
+    if (payload.items) {
+      renderInventory(payload.items);
     }
 
     const reply = payload.reply || "Done.";
@@ -108,13 +109,13 @@ clearButton.addEventListener("click", () => {
   addMessage("assistant", "Form cleared.");
 });
 
-// Saves the accepted form in the server's list and empties the form for the next incident.
+// Saves the form in the server's inventory and empties the form for the next item.
 addButton.addEventListener("click", async () => {
   if (!currentForm) return;
   addButton.disabled = true;
 
   try {
-    const response = await fetch("/api/incidents", {
+    const response = await fetch("/api/inventory", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ form: currentForm }),
@@ -126,13 +127,13 @@ addButton.addEventListener("click", async () => {
         showFieldErrors(payload.invalidFields, currentForm);
         showFormStatus("rejected");
       }
-      throw new Error(payload.error || "The incident could not be saved.");
+      throw new Error(payload.error || "The item could not be saved.");
     }
 
-    renderIncidents(payload.incidents);
+    renderInventory(payload.items);
     renderForm(null, []);
     history.length = 0;
-    addMessage("assistant", `Incident added to the list (${payload.incidents.length} saved).`);
+    addMessage("assistant", `Item added to the inventory (${payload.items.length} saved).`);
   } catch (error) {
     addMessage("error", error.message);
     addButton.disabled = !isComplete(currentForm);
@@ -140,50 +141,52 @@ addButton.addEventListener("click", async () => {
 });
 
 clearListButton.addEventListener("click", async () => {
-  if (!window.confirm("Delete all the saved incidents?")) return;
+  if (!window.confirm("Delete the whole inventory?")) return;
 
   try {
-    const response = await fetch("/api/incidents", { method: "DELETE" });
+    const response = await fetch("/api/inventory", { method: "DELETE" });
     const payload = await readJsonResponse(response);
     if (!response.ok) {
-      throw new Error(payload.error || "The list could not be cleared.");
+      throw new Error(payload.error || "The inventory could not be cleared.");
     }
-    renderIncidents(payload.incidents);
-    addMessage("assistant", "List cleared.");
+    renderInventory(payload.items);
+    addMessage("assistant", "Inventory cleared.");
   } catch (error) {
     addMessage("error", error.message);
   }
 });
 
-async function loadIncidents() {
+async function loadInventory() {
   try {
-    const response = await fetch("/api/incidents");
+    const response = await fetch("/api/inventory");
     const payload = await readJsonResponse(response);
-    renderIncidents(payload.incidents || []);
+    renderInventory(payload.items || []);
   } catch {
-    addMessage("error", "The saved incidents could not be loaded.");
+    addMessage("error", "The inventory could not be loaded.");
   }
 }
 
-function renderIncidents(incidents) {
-  incidentsCount.textContent = String(incidents.length);
-  incidentsEmpty.hidden = incidents.length > 0;
-  clearListButton.disabled = incidents.length === 0;
+function renderInventory(items) {
+  inventoryCount.textContent = String(items.length);
+  inventoryEmpty.hidden = items.length > 0;
+  clearListButton.disabled = items.length === 0;
 
-  // Newest first, so the incident just added is visible without scrolling.
-  incidentsList.replaceChildren(
-    ...[...incidents].reverse().map((incident) => {
+  // Newest first, so the item just added is visible without scrolling.
+  inventoryList.replaceChildren(
+    ...[...items].reverse().map((saved) => {
       const item = document.createElement("li");
 
       const summary = document.createElement("div");
-      summary.className = "incident-summary";
-      summary.textContent = `${incident.date} · ${incident.studentName} (${incident.group}) · ${incident.type} · severity ${incident.severity}`;
+      summary.className = "item-summary";
+      summary.textContent = `#${saved.id} · ${saved.quantity} × ${saved.name} · ${saved.locationName} · ${saved.category} · ${saved.condition}`;
+      item.append(summary);
 
-      const description = document.createElement("div");
-      description.className = "incident-description";
-      description.textContent = incident.description;
-
-      item.append(summary, description);
+      if (saved.notes) {
+        const notes = document.createElement("div");
+        notes.className = "item-notes";
+        notes.textContent = saved.notes;
+        item.append(notes);
+      }
       return item;
     })
   );
@@ -197,13 +200,13 @@ async function loadSettings() {
 
     // The form works by hand even when the model is not configured.
     allowedValues.textContent =
-      `Allowed types: ${settings.incidentTypes.join(", ")}. Allowed severities: ${settings.severities.join(", ")}. ` +
-      "The date cannot be in the future.";
-    students = settings.students || [];
-    renderStudents(students);
-    fillSelect(FIELD_INPUTS.studentId, students.map((student) => [student.id, `${student.name} (${student.group})`]));
-    fillSelect(FIELD_INPUTS.type, settings.incidentTypes.map((type) => [type, type]));
-    fillSelect(FIELD_INPUTS.severity, settings.severities.map((severity) => [severity, severity]));
+      `Allowed categories: ${settings.categories.join(", ")}. Allowed conditions: ${settings.conditions.join(", ")}. ` +
+      "The quantity is 1 or more.";
+    locations = settings.locations || [];
+    renderLocations(locations);
+    fillSelect(FIELD_INPUTS.locationId, locations.map((location) => [location.id, location.name]));
+    fillSelect(FIELD_INPUTS.category, settings.categories.map((category) => [category, category]));
+    fillSelect(FIELD_INPUTS.condition, settings.conditions.map((condition) => [condition, condition]));
 
     if (!settings.configured) {
       disableChat("Configuration missing");
@@ -218,11 +221,11 @@ async function loadSettings() {
   }
 }
 
-function renderStudents(students) {
-  studentsList.replaceChildren(
-    ...students.map((student) => {
+function renderLocations(locations) {
+  locationsList.replaceChildren(
+    ...locations.map((location) => {
       const item = document.createElement("li");
-      item.textContent = `${student.name} (${student.group})`;
+      item.textContent = location.name;
       return item;
     })
   );
@@ -251,11 +254,9 @@ async function readJsonResponse(response) {
 function renderForm(form, invalidFields, rejectedValues = null) {
   currentForm = form || null;
 
-  FIELD_INPUTS.studentId.value = form?.studentId ?? "";
-  FIELD_INPUTS.date.value = form?.date ?? "";
-  FIELD_INPUTS.type.value = form?.type ?? "";
-  FIELD_INPUTS.severity.value = form?.severity ?? "";
-  FIELD_INPUTS.description.value = form?.description ?? "";
+  for (const [field, fieldInput] of Object.entries(FIELD_INPUTS)) {
+    fieldInput.value = form?.[field] ?? "";
+  }
 
   showFieldErrors(invalidFields, rejectedValues);
   addButton.disabled = !isComplete(currentForm) || invalidFields.length > 0;
@@ -269,23 +270,23 @@ function renderForm(form, invalidFields, rejectedValues = null) {
 
 // Reads the fields the teacher sees. Returns null when all of them are empty.
 function readForm() {
-  const student = students.find((item) => String(item.id) === FIELD_INPUTS.studentId.value);
+  const location = locations.find((item) => String(item.id) === FIELD_INPUTS.locationId.value);
   const form = {
-    studentId: student?.id,
-    studentName: student?.name,
-    group: student?.group,
-    date: FIELD_INPUTS.date.value,
-    type: FIELD_INPUTS.type.value,
-    severity: FIELD_INPUTS.severity.value,
-    description: FIELD_INPUTS.description.value,
+    name: FIELD_INPUTS.name.value,
+    category: FIELD_INPUTS.category.value,
+    quantity: FIELD_INPUTS.quantity.value === "" ? "" : Number(FIELD_INPUTS.quantity.value),
+    locationId: location?.id,
+    locationName: location?.name,
+    condition: FIELD_INPUTS.condition.value,
+    notes: FIELD_INPUTS.notes.value,
   };
-  const isEmpty = !student && !form.date && !form.type && !form.severity && !form.description.trim();
+  const isEmpty = !location && !form.name.trim() && !form.category && form.quantity === "" && !form.condition && !form.notes.trim();
   return isEmpty ? null : form;
 }
 
-// The "Add to list" button is enabled only when the five fields are filled.
+// The "Add to inventory" button is enabled when every field but the notes is filled.
 function isComplete(form) {
-  return Boolean(form && form.studentId && form.date && form.type && form.severity && form.description.trim());
+  return Boolean(form && form.name.trim() && form.category && form.quantity !== "" && form.locationId && form.condition);
 }
 
 // Marks the rejected fields, with the value and the reason.
@@ -301,8 +302,8 @@ function showFieldErrors(invalidFields, rejectedValues = null) {
 }
 
 const FORM_STATUS_TEXT = {
-  empty: "Empty. Fill it by hand or describe the incident to the AI.",
-  edited: "Edited by hand. The server validates it when you add it to the list.",
+  empty: "Empty. Fill it by hand or describe the material to the AI.",
+  edited: "Edited by hand. The server validates it when you add it to the inventory.",
   accepted: "Filled by the AI and accepted by the server.",
   rejected: "Rejected by the server. These values did not pass validation and were not saved.",
 };

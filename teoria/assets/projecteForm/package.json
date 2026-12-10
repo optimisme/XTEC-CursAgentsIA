@@ -1,7 +1,7 @@
 {
   "name": "function-calling-form",
   "version": "1.0.0",
-  "description": "Function calling demo: a model fills an incident form from free text",
+  "description": "Function calling demo: a model fills a lab inventory form from free text",
   "main": "server/app.js",
   "type": "module",
   "scripts": {
