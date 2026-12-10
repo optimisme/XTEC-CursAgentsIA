@@ -11,7 +11,7 @@
 | Explicació · part B: models locals (veure [No cal un servidor remot](#9-no-cal-un-servidor-remot)) | 10 min |
 | Guiat · dos exemples ja fets, paint i formulari (veure [Dos exemples per provar](#10-dos-exemples-per-provar-paint-i-formulari)) | 10 min |
 | Guiat · demostració del docent: una eina CMD ja feta, pregunta a pregunta, llegint els logs | 15 min |
-| Activitat · tasca T4, cada alumne pel seu compte: l'eina `cli/` de `lliuraments`, amb el proxy i amb Ollama | 1 h 25 min |
+| Activitat · tasca T4, cada alumne pel seu compte: l'eina `cli/` de `lliuraments`, amb el proxy (amb Ollama és opcional) | 1 h 25 min |
 | **Total a classe** | **2 h 30 min** (40 min d'explicació, 25 min d'exemples i demostració, i 1 h 25 min d'activitat) |
 | Fora de classe | Res. Opcional: l'ampliació de la T4 |
 
@@ -690,7 +690,7 @@ Cada execució comença una conversa nova: el programa no recorda les preguntes 
 
 ### Amb el model local
 
-Edita `app/settings.env` com a [No cal un servidor remot](#9-no-cal-un-servidor-remot): comenta les línies del proxy i activa les d'Ollama. A la T4 ho faràs amb la teva eina, a `cli/settings.env`. Torna a fer les mateixes preguntes, des de `ia-04-function-calling/app`:
+Edita `app/settings.env` com a [No cal un servidor remot](#9-no-cal-un-servidor-remot): comenta les línies del proxy i activa les d'Ollama. A la T4 ho pots fer amb la teva eina, a `cli/settings.env` (és un pas opcional). Torna a fer les mateixes preguntes, des de `ia-04-function-calling/app`:
 
 ```bash
 npm start -- "Quines tasques pendents té la Júlia?"

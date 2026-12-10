@@ -56,7 +56,7 @@ Cada tema acaba amb una **tasca** petita (T1–T8) sobre un mateix projecte, amb
 | [T1](../enunciats/01%20-%20Tasca%20T1.md) | Repositori, `opencode.json`, `PLAN.md` i dades | — |
 | [T2](../enunciats/02%20-%20Tasca%20T2.md) | Arnès SDD muntat de zero i una tasca amb `/next-task` (és la pràctica). L'aplicació queda a mitges | Les altres dues tasques, a mà |
 | [T3](../enunciats/03%20-%20Tasca%20T3.md) | Les tasques que falten del pla i el bucle `/run-tasks`, que acaba l'aplicació (és la pràctica) | Tasca programada, `DECISIONS.md` i `HANDOFF.md` |
-| [T4](../enunciats/04%20-%20Tasca%20T4.md) | L'eina `cli/` feta pas a pas, amb el proxy i amb Ollama (és la pràctica) | Més funcions i tests |
+| [T4](../enunciats/04%20-%20Tasca%20T4.md) | L'eina `cli/` feta pas a pas, amb el proxy (és la pràctica) | El mateix amb Ollama; més funcions i tests |
 | [T5](../enunciats/05%20-%20Tasca%20T5.md) | Una issue de principi a fi (creada, implementada i tancada), una captura amb Playwright i l'MCP `task-contract` (és la pràctica) | Més issues, i el `reviewer` amb Playwright i `task-contract` |
 | [T6](../enunciats/06%20-%20Tasca%20T6.md) | Resum per alumne a Google Sheets (és la pràctica) | Notes ponderades i Gmail |
 | [T7](../enunciats/07%20-%20Tasca%20T7.md) | `docs/normativa.md` amb la font citada (final de la pràctica) | Penalitzacions amb `/next-task` |

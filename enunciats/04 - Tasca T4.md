@@ -2,11 +2,11 @@
 
 > Enunciat de la tasca de la sessió 04, que és també la pràctica de la sessió. La teoria és a [04 - Function calling i models locals](../teoria/04%20-%20Function%20calling%20i%20models%20locals.md): els enllaços «veure …» d'aquest enunciat porten a l'apartat corresponent d'aquests apunts.
 
-**Objectiu:** construir, pas a pas, una eina de línia de comandes que respon preguntes sobre les dades del projecte amb *function calling*, i fer-la funcionar també amb un model local.
+**Objectiu:** construir, pas a pas, una eina de línia de comandes que respon preguntes sobre les dades del projecte amb *function calling*. Qui vulgui, la fa funcionar també amb un model local (pas 9, opcional).
 
 **Repositori:** `lliuraments`. L'eina es crea a la carpeta `cli/`.
 
-**Temps:** 1 h 25 min a classe, en dos blocs. Primer bloc (passos 1–5, uns 40 min): l'eina sense model. Segon bloc (passos 6–11, uns 45 min): el bucle amb el model, Ollama i el lliurament.
+**Temps:** 1 h 25 min a classe, en dos blocs. Primer bloc (passos 1–5, uns 40 min): l'eina sense model. Segon bloc (passos 6–11, uns 45 min): el bucle amb el model i el lliurament. El pas 9, amb Ollama, és opcional.
 
 Aquesta tasca es fa amb l'agent **`build`**, directament, sense `/next-task`: l'eina és un programa a part i no passa per l'arnès de la T2. Després de cada pas, **llegeix el codi generat**: és curt i és el que s'ha explicat a classe.
 
@@ -52,7 +52,7 @@ Les funcions i les seves definicions es creen als passos 2 i 3, `callModel` al p
 | `data/lliuraments.json`, amb `practices`, `students` i `deliveries` | T1 |
 | El `.gitignore` amb la regla `*.env` | T1 |
 | La teva clau del servidor IETI | Sessió 01 |
-| Ollama instal·lat i el model local d'aquesta edició descarregat (el nom és al [README](../teoria/README.md), apartat «Models d'aquesta edició») | Abans de classe (veure [No cal un servidor remot](../teoria/04%20-%20Function%20calling%20i%20models%20locals.md#9-no-cal-un-servidor-remot)) |
+| Només per al pas 9, que és opcional: Ollama instal·lat i el model local d'aquesta edició descarregat (el nom és al [README](../teoria/README.md), apartat «Models d'aquesta edició») | Abans de classe (veure [No cal un servidor remot](../teoria/04%20-%20Function%20calling%20i%20models%20locals.md#9-no-cal-un-servidor-remot)) |
 
 ## Pas 1 · El projecte
 
@@ -229,7 +229,9 @@ npm start -- "Quines pràctiques els falten a la Júlia i al Marc?"
 
 Als logs, la primera pregunta fa dues voltes (`get_student_by_name` i després una altra funció). La segona porta dues crides a cada resposta, una per alumne. Compara les respostes amb el fitxer de dades.
 
-## Pas 9 · El mateix, amb un model local
+## Pas 9 (opcional) · El mateix, amb un model local
+
+Aquest pas no és obligatori per lliurar la tasca: si no tens Ollama, desa l'exemple que es demana al final del pas i passa al pas 10.
 
 No cal canviar cap línia de codi: el format de la petició és el mateix (veure [No cal un servidor remot](../teoria/04%20-%20Function%20calling%20i%20models%20locals.md#9-no-cal-un-servidor-remot)). Edita `cli/settings.env`: comenta les línies del proxy i activa les d'Ollama, sense clau.
 
@@ -247,7 +249,7 @@ OPENAI_API_KEY=""
 
 Canvia `<MODEL_LOCAL>` pel nom del model local que vas descarregar. Torna a fer les dues preguntes i compara els logs. Un model petit pot trigar més, equivocar-se d'arguments, fer una volta de més o tornar una resposta buida: per això es validen els arguments, es limita el nombre de voltes i s'avisa quan la resposta arriba buida.
 
-Desa a `docs/cli-exemple.md` una de les preguntes, la resposta de cada model i què has observat de diferent.
+**Tant si has fet aquest pas com si no:** desa a `docs/cli-exemple.md` una de les preguntes, la resposta del model i les crides a funcions que surten als logs. Si has provat el model local, afegeix-hi la seva resposta i què has observat de diferent.
 
 ## Pas 10 · Actualitza `AGENTS.md`
 
@@ -271,6 +273,6 @@ Fes un commit de tots els canvis, crea l'etiqueta t4 i fes push de la branca mai
 
 Abans de confirmar el push, comprova amb `git status` que `cli/settings.env` no hi surt.
 
-**Lliurable:** enllaç a l'etiqueta `t4` de `lliuraments`, amb `cli/` funcionant, `docs/cli-exemple.md` amb la comparació dels dos models i `AGENTS.md` actualitzat.
+**Lliurable:** enllaç a l'etiqueta `t4` de `lliuraments`, amb `cli/` funcionant, `docs/cli-exemple.md` amb l'exemple (i la comparació amb el model local, si has fet el pas 9) i `AGENTS.md` actualitzat.
 
 **Ampliació (opcional):** afegeix-hi `get_practices()` i `get_pending_students({ practiceId })`, amb les seves definicions, i un test per funció.
