@@ -289,8 +289,13 @@ textarea:focus {
 
 .chat-form button:disabled,
 textarea:disabled {
-  cursor: wait;
+  cursor: not-allowed;
   opacity: 0.68;
+}
+
+/* Only while a request is running: the model is working. */
+.chat-form.busy textarea:disabled {
+  cursor: wait;
 }
 
 @media (max-width: 900px) {

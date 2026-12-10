@@ -406,4 +406,5 @@ function setBusy(busy) {
   sendButton.disabled = !isBusy && !isConfigured;
   sendButton.textContent = isBusy ? "Stop" : "Send";
   sendButton.classList.toggle("stop", isBusy);
+  chatForm.classList.toggle("busy", isBusy);
 }

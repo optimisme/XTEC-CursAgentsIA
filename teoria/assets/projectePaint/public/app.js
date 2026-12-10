@@ -39,6 +39,16 @@ If the request is not about drawing, answer briefly without calling functions.`;
 // Text sent with the result of every drawing function (see runConversation).
 const AFTER_DRAW = "This shape is on the canvas now. Do not call the function again for it. If the request asks for more shapes, draw them; otherwise answer with one short sentence.";
 
+const EXAMPLE_REQUEST = "draw a green line from 50,75 to 200,300";
+const READY_MESSAGE = "Write a drawing request in English and I will convert it into function calls.";
+
+// What is missing before a request can be written, or null when a model is ready.
+function missingModelHint() {
+  if (isModelReady()) return null;
+  if (modelSource === "server") return "The server has no model: copy settings.env.example to settings.env, add your key and start the server again.";
+  if (loadProgress) return "The model is loading. To draw now, choose \"Through the server\".";
+  return "Press \"Load model\" in the Model panel, or choose \"Through the server\".";
+}
 const MAX_CHAT_ITEMS = 25;
 // Earlier requests that are sent again, each with its calls and results.
 const MAX_HISTORY_TURNS = 4;
@@ -53,11 +63,14 @@ let isBrowserModelReady = false;
 let serverModel = null;
 // True while a request is running: the Send button then works as Stop.
 let isBusy = false;
+// While the browser model is loading: { percent, text }. Otherwise null.
+let loadProgress = null;
 // "Delete model" only works when there is something to delete.
 let hasStoredModel = false;
 
 setupCanvas();
-addMessage("assistant", "Choose where the model runs, then write a drawing request in English and I will convert it into function calls.");
+// The first message of the conversation follows the state of the model (see setBusy).
+const introMessage = addMessage("assistant", READY_MESSAGE);
 
 serverModel = await getServerModel().catch(() => null);
 // Without WebGPU the model cannot run in this page: start with the server.
@@ -80,13 +93,15 @@ function isModelReady() {
 function showModelSource() {
   setModelSource(modelSource);
   modelProgress.hidden = true;
-  loadButton.disabled = !isWebGpuAvailable();
+  loadButton.disabled = !isWebGpuAvailable() || Boolean(loadProgress);
   loadButton.hidden = modelSource === "server" || isBrowserModelReady;
 
   if (modelSource === "server") {
     modelStatus.textContent = serverModel ? `${serverModel} - through the server` : "Server not configured";
     if (serverModel) showModelText("Model available", true);
     else showModelText("Copy settings.env.example to settings.env, add your key and start the server again.");
+  } else if (loadProgress) {
+    showLoadProgress();
   } else if (isBrowserModelReady) {
     modelStatus.textContent = `${MODEL_ID} - in this browser`;
     showModelText("Model available", true);
@@ -102,45 +117,47 @@ function showModelSource() {
 }
 
 // Downloads the model into the browser, then loads it into memory.
+// The source can be changed meanwhile: the download goes on and "Through the server" works at once.
 loadButton.addEventListener("click", async () => {
-  loadButton.disabled = true;
-  deleteButton.disabled = true;
   deleteConfirm.hidden = true;
-  for (const sourceInput of sourceInputs) sourceInput.disabled = true;
-  modelProgress.hidden = false;
-  modelProgress.value = 0;
-  showModelText("Starting the download...");
-  modelStatus.textContent = "Loading the model...";
+  loadProgress = { percent: 0, text: "Starting the download..." };
+  showModelSource();
 
   try {
     await loadModel(({ loaded, total, isDownloaded }) => {
-      if (!isDownloaded) {
-        modelProgress.value = Math.round((loaded / total) * 100);
-        showModelText(`Step 1 of 2 - Downloading: ${toMegabytes(loaded)} of ${toMegabytes(total)} MB`);
-        return;
-      }
-
-      // The files are here but the model is not ready: the weights still go to the GPU.
-      // That step reports no progress, so the bar moves without a percentage.
-      modelProgress.removeAttribute("value");
-      showModelText("Step 2 of 2 - Loading the model into memory...");
+      // After the download the weights still go to the GPU. That step reports no
+      // progress, so the bar moves without a percentage (percent: null).
+      loadProgress = isDownloaded
+        ? { percent: null, text: "Step 2 of 2 - Loading the model into memory..." }
+        : { percent: Math.round((loaded / total) * 100), text: `Step 1 of 2 - Downloading: ${toMegabytes(loaded)} of ${toMegabytes(total)} MB` };
+      if (modelSource === "browser") showLoadProgress();
     });
 
     isBrowserModelReady = true;
-    showModelSource();
-    input.focus();
   } catch (error) {
     console.error(error);
-    showModelSource();
     addMessage("error", `The model could not be loaded: ${error.message}`);
   } finally {
+    loadProgress = null;
+    // Keep the state of a request that may be running through the server.
+    const wasBusy = isBusy;
+    showModelSource();
+    setBusy(wasBusy);
     await refreshStoredModel();
   }
 });
 
+function showLoadProgress() {
+  modelProgress.hidden = false;
+  if (loadProgress.percent === null) modelProgress.removeAttribute("value");
+  else modelProgress.value = loadProgress.percent;
+  showModelText(loadProgress.text);
+  modelStatus.textContent = "Loading the model...";
+}
+
 async function refreshStoredModel() {
   hasStoredModel = isBrowserModelReady || (await isModelStored());
-  deleteButton.disabled = !hasStoredModel;
+  deleteButton.disabled = isBusy || Boolean(loadProgress) || !hasStoredModel;
 }
 
 function showModelText(text, isReady = false) {
@@ -280,6 +297,7 @@ function addMessage(role, content) {
   messagesEl.appendChild(item);
   pruneChatItems();
   scrollMessagesToBottom();
+  return item;
 }
 
 // Shown while the request is at the model; the caller removes it when the answer arrives.
@@ -376,8 +394,13 @@ function setBusy(busy) {
   sendButton.disabled = !isBusy && !isModelReady();
   sendButton.textContent = isBusy ? "Stop" : "Send";
   sendButton.classList.toggle("stop", isBusy);
+  form.classList.toggle("busy", isBusy);
+  // Without a model the box is disabled: say why, in the box itself.
+  const hint = missingModelHint();
+  input.placeholder = hint ?? EXAMPLE_REQUEST;
+  introMessage.textContent = hint ?? READY_MESSAGE;
   for (const sourceInput of sourceInputs) sourceInput.disabled = isBusy;
-  deleteButton.disabled = isBusy || !hasStoredModel;
+  deleteButton.disabled = isBusy || Boolean(loadProgress) || !hasStoredModel;
   if (isBusy) deleteConfirm.hidden = true;
 }
 
