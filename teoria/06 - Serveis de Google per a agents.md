@@ -12,7 +12,7 @@
 | Bloc | Temps |
 |---|---|
 | Explicació · tres maneres d'arribar a Google, quan cal OAuth, global o al projecte (veure [Tres maneres d'arribar a Google](#tres-maneres-darribar-a-google)) | 10 min |
-| Demostració del professor · el full, al navegador integrat de l'aplicació d'escriptori (veure [Demostració: el full, al navegador integrat](#demostració-el-full-al-navegador-integrat)) | 10 min |
+| Demostració guiada · el full, al navegador integrat de l'aplicació d'escriptori (veure [Demostració: el full, al navegador integrat](#demostració-el-full-al-navegador-integrat)) | 10 min |
 | Activitat · compte de servei i MCP de Google Sheets, que inclou la tasca T6 (veure de [Compte de servei (Sheets i Drive)](#1-compte-de-servei-sheets-i-drive) a [MCP de Google Sheets](#2-mcp-de-google-sheets)) | 35 min |
 | **Total a classe** | **55 min** (20 min d'explicació i demostració, i 35 min d'activitat) |
 | Abans de classe | Recomanat: fer els passos de la consola de Google (veure [Compte de servei (Sheets i Drive)](#1-compte-de-servei-sheets-i-drive)) i instal·lar `uv` (veure [Requisits](#0-requisits)). Són clics, i a classe ocupen bona part dels 35 minuts |
@@ -29,7 +29,7 @@ Aquest tema es fa el mateix dia que el [tema 05](05%20-%20MCPs.md): entre tots d
 | Preparació | Consola de Google Cloud i una clau | Consola, client OAuth i consentiment | Iniciar sessió, i prou |
 | On funciona | Terminal i aplicació d'escriptori | Terminal i aplicació d'escriptori | El navegador integrat, només a l'aplicació d'escriptori |
 | Per a què | Automatismes sobre documents compartits | Correu, agenda, actuar en nom teu | Treballar conversant, mirant el document |
-| Ús al curs | Sheets, a l'activitat i a la T6 | Gmail, com a ampliació | Demostració del professor |
+| Ús al curs | Sheets, a l'activitat i a la T6 | Gmail, com a ampliació | Demostració guiada |
 
 Les dues primeres passen per un MCP i una API: funcionen sense ningú davant, i són les que serveixen per a automatismes. La tercera no necessita cap configuració, però l'agent hi té tot el que tens tu.
 
@@ -121,7 +121,7 @@ La fila 1 és la capçalera: Alumne, Lliurades, Tard, Pendents. Els alumnes van 
 
 ## Demostració: el full, al navegador integrat
 
-> Demostració del professor. Cal l'aplicació d'escriptori d'OpenCode: l'OpenCode de terminal no té navegador integrat (veure [MCP de Playwright](05%20-%20MCPs.md#4-mcp-de-playwright), a la sessió 05).
+> Demostració guiada. Cal l'aplicació d'escriptori d'OpenCode: l'OpenCode de terminal no té navegador integrat (veure [MCP de Playwright](05%20-%20MCPs.md#4-mcp-de-playwright), a la sessió 05).
 
 El full «Lliuraments» que l'agent acaba d'omplir amb l'MCP també es pot obrir al navegador integrat, al costat de la conversa. No cal compte de servei ni cap clau: el professor hi inicia sessió amb el seu compte de Google, una vegada, i l'agent treballa sobre la pàgina que tots dos veuen.
 

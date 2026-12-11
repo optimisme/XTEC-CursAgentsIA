@@ -44,7 +44,7 @@ La fila 1 és la capçalera: Alumne, Lliurades, Tard, Pendents. Els alumnes van 
 
 ---
 
-## Demostració del professor · El full, al navegador integrat
+## Demostració guiada · El full, al navegador integrat
 
 Cal l'aplicació d'escriptori d'OpenCode. Obre el full «Lliuraments» al navegador integrat, amb la sessió de Google iniciada, i demana-ho conversant. Exemples:
 
