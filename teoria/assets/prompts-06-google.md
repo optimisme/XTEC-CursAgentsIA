@@ -6,7 +6,7 @@ Prompts de [06 - Serveis de Google per a agents](../06%20-%20Serveis%20de%20Goog
 
 - Els blocs `text` van a **OpenCode**, obert dins la carpeta del repositori on treballes. Els blocs `bash` i `powershell` van al **terminal**.
 - Enganxa **un prompt cada vegada** i revisa el resultat abans del següent.
-- Abans de començar, fes els passos de la consola de Google de la lliçó (veure [Compte de servei (Sheets i Drive)](../06%20-%20Serveis%20de%20Google%20per%20a%20agents.md#1-compte-de-servei-sheets-i-drive) i [OAuth (Gmail)](../06%20-%20Serveis%20de%20Google%20per%20a%20agents.md#3-oauth-gmail)): els prompts necessiten les credencials a `.secrets/`, la carpeta compartida i el full `Lliuraments`.
+- Abans de començar, fes els passos de la consola de Google de la lliçó (veure [Compte de servei (Sheets i Drive)](../06%20-%20Serveis%20de%20Google%20per%20a%20agents.md#1-compte-de-servei-sheets-i-drive); per a l'ampliació de Gmail, també [OAuth (Gmail)](../06%20-%20Serveis%20de%20Google%20per%20a%20agents.md#3-oauth-gmail)): els prompts necessiten les credencials a `.secrets/`, la carpeta compartida i el full `Lliuraments`.
 - Requisits: Node.js 24.22 o superior (`node --version`) i `uv` (`uvx --version`). Veure [Requisits](../06%20-%20Serveis%20de%20Google%20per%20a%20agents.md#0-requisits).
 
 ---
@@ -42,7 +42,23 @@ La fila 1 és la capçalera: Alumne, Lliurades, Tard, Pendents. Els alumnes van 
 
 **Comprova-ho:** tria un alumne i compara els seus tres números amb `data/lliuraments.json`.
 
-Els passos 3 a 6 (Gmail) són una demostració del professor; fer-los és opcional.
+---
+
+## Demostració del professor · El full, al navegador integrat
+
+Cal l'aplicació d'escriptori d'OpenCode. Obre el full «Lliuraments» al navegador integrat, amb la sessió de Google iniciada, i demana-ho conversant. Exemples:
+
+- «Quins alumnes tenen més d'una pràctica pendent?»
+- «Ordena la taula per la columna Pendents, de més a menys.»
+- «Afegeix una columna Observacions.»
+
+Fes-la amb dades inventades: el que l'agent llegeix s'envia al proveïdor del model.
+
+---
+
+## Ampliació (opcional) · Gmail amb OAuth
+
+Els passos 3 a 6 no es fan a classe.
 
 ### Pas 3 · Autoritzar Gmail (terminal)
 

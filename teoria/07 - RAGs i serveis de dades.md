@@ -19,7 +19,7 @@
 | **Total a classe** | **1 h 45 min** (35 min d'explicació i 1 h 10 min d'activitat) |
 | Fora de classe | Res. Opcional: l'ampliació de la T7 |
 
-Aquest tema es fa el mateix dia que el [tema 06](06%20-%20Serveis%20de%20Google%20per%20a%20agents.md), després de la pràctica de Google Sheets.
+Aquest tema té una sessió sencera. El [tema 06](06%20-%20Serveis%20de%20Google%20per%20a%20agents.md) es fa a la sessió anterior, amb el tema 05.
 
 ---
 

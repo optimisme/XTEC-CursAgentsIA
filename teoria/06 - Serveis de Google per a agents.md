@@ -1,32 +1,47 @@
 # 06 · Serveis de Google per a agents
 
 > **Objectius de la sessió**
+> - Conèixer les tres maneres que té un agent d'arribar a Google: compte de servei, OAuth i el navegador.
 > - Connectar l'agent amb Google Sheets amb un compte de servei.
-> - Connectar l'agent amb Gmail amb OAuth, només amb permís de lectura.
-> - Encapsular una consulta repetida en una comanda.
+> - Saber quan cal OAuth i quin límit real hi posa.
 >
-> Cal haver fet la [sessió 05](05%20-%20MCPs%20GitHub,%20Playwright%20i%20MCP%20propi.md). Allà, GitHub i Playwright es van instal·lar **globalment**. Els MCPs de Google, en canvi, van **al projecte** (`opencode.json` del repositori), amb les credencials a la carpeta `.secrets/` del projecte: cada projecte fa servir els seus documents i el seu compte.
+> Cal haver fet la [sessió 05](05%20-%20MCPs.md). Allà, GitHub i Playwright es van instal·lar **globalment**. Els MCPs de Google, en canvi, van **al projecte** (`opencode.json` del repositori), amb les credencials a la carpeta `.secrets/` del projecte: cada projecte fa servir els seus documents i el seu compte.
 
 > 📋 Tots els prompts d'aquesta sessió, en ordre, són a [`assets/prompts-06-google.md`](assets/prompts-06-google.md).
 
 | Bloc | Temps |
 |---|---|
-| Explicació · dues maneres d'accedir a Google, global o al projecte, requisits (veure [Requisits](#0-requisits)) | 10 min |
-| Explicació · OAuth, MCP de Gmail i `/gmail-important`, com a demostració del professor (veure de [OAuth (Gmail)](#3-oauth-gmail) a [Una comanda per a Gmail](#5-una-comanda-per-a-gmail)) | 15 min |
-| Activitat · compte de servei i MCP de Google Sheets, que inclou la tasca T6 (veure de [Compte de servei (Sheets i Drive)](#1-compte-de-servei-sheets-i-drive) a [MCP de Google Sheets](#2-mcp-de-google-sheets)) | 45 min |
-| **Total a classe** | **1 h 10 min** (25 min d'explicació i 45 min d'activitat) |
-| Fora de classe | Res. Opcional: fer tu la part de Gmail (veure de [OAuth (Gmail)](#3-oauth-gmail) a [Una comanda per a Gmail](#5-una-comanda-per-a-gmail)), ≈ 1 h |
+| Explicació · tres maneres d'arribar a Google, quan cal OAuth, global o al projecte (veure [Tres maneres d'arribar a Google](#tres-maneres-darribar-a-google)) | 10 min |
+| Demostració del professor · el full, al navegador integrat de l'aplicació d'escriptori (veure [Demostració: el full, al navegador integrat](#demostració-el-full-al-navegador-integrat)) | 10 min |
+| Activitat · compte de servei i MCP de Google Sheets, que inclou la tasca T6 (veure de [Compte de servei (Sheets i Drive)](#1-compte-de-servei-sheets-i-drive) a [MCP de Google Sheets](#2-mcp-de-google-sheets)) | 35 min |
+| **Total a classe** | **55 min** (20 min d'explicació i demostració, i 35 min d'activitat) |
+| Abans de classe | Recomanat: fer els passos de la consola de Google (veure [Compte de servei (Sheets i Drive)](#1-compte-de-servei-sheets-i-drive)) i instal·lar `uv` (veure [Requisits](#0-requisits)). Són clics, i a classe ocupen bona part dels 35 minuts |
+| Fora de classe | Acabar la T6, si no ha donat temps. Opcional: Gmail amb OAuth (veure de [OAuth (Gmail)](#3-oauth-gmail) a [Una comanda per a Gmail](#5-una-comanda-per-a-gmail)), ≈ 1 h |
 
-Aquest tema es fa el mateix dia que el [tema 07](07%20-%20RAGs%20i%20serveis%20de%20dades.md): entre tots dos, 1 h d'explicació i 1 h 50 min d'activitat.
+Aquest tema es fa el mateix dia que el [tema 05](05%20-%20MCPs.md): entre tots dos, 3 h.
 
-Hi ha dues maneres d'accedir a Google:
+## Tres maneres d'arribar a Google
 
-| | Compte de servei | OAuth |
-|---|---|---|
-| Qui accedeix | Un «usuari robot» amb el seu propi correu | Tu |
-| Què veu | Només el que comparteixes amb ell | Tot el que permetis en autoritzar |
-| Ús al curs | Sheets i Drive | Gmail |
-| Credencial | `.secrets/google-service-account.json` | `.secrets/google-client-secret.json` |
+| | Compte de servei | OAuth | Navegador |
+|---|---|---|---|
+| Qui accedeix | Un «usuari robot» amb el seu propi correu | Tu, amb un abast limitat | Tu, amb tota la teva sessió |
+| Què veu | Només el que comparteixes amb ell | El que permetis en autoritzar | Tot el que veus tu |
+| Preparació | Consola de Google Cloud i una clau | Consola, client OAuth i consentiment | Iniciar sessió, i prou |
+| On funciona | Terminal i aplicació d'escriptori | Terminal i aplicació d'escriptori | El navegador integrat, només a l'aplicació d'escriptori |
+| Per a què | Automatismes sobre documents compartits | Correu, agenda, actuar en nom teu | Treballar conversant, mirant el document |
+| Ús al curs | Sheets, a l'activitat i a la T6 | Gmail, com a ampliació | Demostració del professor |
+
+Les dues primeres passen per un MCP i una API: funcionen sense ningú davant, i són les que serveixen per a automatismes. La tercera no necessita cap configuració, però l'agent hi té tot el que tens tu.
+
+### Quan cal OAuth?
+
+Un compte de servei és un usuari a part: només veu el que algú comparteix amb ell. Això n'hi ha prou per a documents, però no per a tot. Cal OAuth quan:
+
+- **El servei és personal i no es pot compartir amb un robot**: el correu (Gmail), l'agenda (Calendar), els contactes.
+- **L'agent ha d'actuar en nom teu**: enviar un correu, crear un document a la teva unitat. Un compte de servei no té espai propi a Drive i no pot crear documents.
+- **L'MCP ho demana**: l'MCP oficial de Google per a Workspace, per exemple, funciona amb OAuth i no amb comptes de servei.
+
+Amb OAuth autoritzes l'accés una vegada, en una pantalla de consentiment, i tries l'**abast** (*scope*): per exemple, `gmail.readonly` només deixa llegir. L'abast és un límit real, perquè l'aplica Google i no l'agent. Als apartats [OAuth (Gmail)](#3-oauth-gmail) a [Una comanda per a Gmail](#5-una-comanda-per-a-gmail) hi ha l'exemple complet, com a ampliació.
 
 > **Repositori de la sessió:** aquesta pràctica es fa directament al repositori **`lliuraments`**, no en un de nou: obre-hi OpenCode (`cd lliuraments` i `opencode`). El resultat de la pràctica de Google Sheets és la tasca T6. Les credencials de Google aniran a `.secrets/`, que ja és al `.gitignore`.
 
@@ -34,11 +49,11 @@ Hi ha dues maneres d'accedir a Google:
 
 ## 0. Requisits
 
-Els dos MCPs d'aquesta sessió necessiten dues eines que fins ara no calien:
+Els MCPs d'aquesta sessió necessiten dues eines que fins ara no calien:
 
 | Eina | Per a què | Comprova-ho |
 |---|---|---|
-| **Node.js 24.22 o superior** | L'MCP de Gmail (`@klodr/gmail-mcp`) necessita la 24.18 o superior, i el RAG de la sessió 07, la 24.22 | `node --version` |
+| **Node.js 24.22 o superior** | El RAG de la sessió 07 necessita la 24.22, i l'MCP de Gmail de l'ampliació (`@klodr/gmail-mcp`), la 24.18 o superior | `node --version` |
 | **`uv`** (gestor de paquets de Python) | L'MCP de Google Sheets s'executa amb `uvx` | `uvx --version` |
 
 Si et falta Node.js 24, instal·la la versió LTS des de <https://nodejs.org>. Per instal·lar `uv`:
@@ -104,11 +119,33 @@ La fila 1 és la capçalera: Alumne, Lliurades, Tard, Pendents. Els alumnes van 
 
 **Comprova-ho:** obre el full a Google Sheets, tria un alumne i compara els seus tres números amb `data/lliuraments.json`.
 
+## Demostració: el full, al navegador integrat
+
+> Demostració del professor. Cal l'aplicació d'escriptori d'OpenCode: l'OpenCode de terminal no té navegador integrat (veure [MCP de Playwright](05%20-%20MCPs.md#4-mcp-de-playwright), a la sessió 05).
+
+El full «Lliuraments» que l'agent acaba d'omplir amb l'MCP també es pot obrir al navegador integrat, al costat de la conversa. No cal compte de servei ni cap clau: el professor hi inicia sessió amb el seu compte de Google, una vegada, i l'agent treballa sobre la pàgina que tots dos veuen.
+
+Exemples del que s'hi pot demanar:
+
+- «Quins alumnes tenen més d'una pràctica pendent?»
+- «Ordena la taula per la columna Pendents, de més a menys.»
+- «Afegeix una columna Observacions.»
+
+| | MCP de Google Sheets | Navegador integrat |
+|---|---|---|
+| Què veu l'agent | Només la carpeta compartida amb el compte de servei | Tot el que hi ha a la teva sessió de Google |
+| Què pot fer | Les quatre eines que hem activat | Tot el que pots fer tu amb el ratolí i el teclat |
+| Sense ningú davant | Sí | No |
+
+> ⚠️ **Privacitat.** El que l'agent llegeix a la pàgina s'envia al proveïdor del model. Un full de notes té dades d'alumnes: per a la demostració, dades inventades.
+
+Amb l'MCP hi ha dos **permisos** que limiten l'agent: la carpeta compartida i les eines activades. Amb el navegador no n'hi ha cap: l'únic límit és el que li dius, i això és una **instrucció**. Quan una acció no es pot desfer, limita l'agent amb permisos, no només amb instruccions.
+
 ## 3. OAuth (Gmail)
 
-Gmail necessita accedir com **a tu**, no com a compte de servei: cal OAuth.
+Gmail necessita accedir com **a tu**, no com a compte de servei: cal OAuth (veure [Quan cal OAuth?](#quan-cal-oauth)).
 
-> **A classe** els apartats [OAuth (Gmail)](#3-oauth-gmail), [MCP de Gmail](#4-mcp-de-gmail) i [Una comanda per a Gmail](#5-una-comanda-per-a-gmail) són una demostració del professor. Fer-les amb el teu compte és opcional, i la T6 no les necessita.
+> **Ampliació.** Els apartats [OAuth (Gmail)](#3-oauth-gmail), [MCP de Gmail](#4-mcp-de-gmail) i [Una comanda per a Gmail](#5-una-comanda-per-a-gmail) no es fan a classe. Fer-los amb el teu compte és opcional, i la T6 no els necessita.
 
 > ⚠️ **Privacitat.** Quan l'agent llegeix o resumeix correus, el contingut s'envia al proveïdor del model. Si el compte de l'escola té correus amb dades d'alumnes o famílies, fes la pràctica amb un **compte personal o de proves**.
 
@@ -194,8 +231,9 @@ L'enunciat de la T6 és a [enunciats/06 - Tasca T6.md](../enunciats/06%20-%20Tas
 
 ## Resum
 
-- Compte de servei per a documents compartits; OAuth quan l'agent ha d'actuar com a tu.
+- Tres maneres d'arribar a Google: compte de servei (un robot, per a documents compartits), OAuth (tu, amb un abast limitat) i el navegador (tu, amb tota la sessió).
+- Les dues primeres passen per un MCP i serveixen per a automatismes; el navegador integrat, per treballar conversant, i només a l'aplicació d'escriptori.
 - Les credencials de Google, sempre a `.secrets/` i al `.gitignore`. A la configuració, amb rutes absolutes.
 - Els MCPs de cada projecte van al projecte; els que fas servir a tot arreu (GitHub, Playwright), globals.
 - Activa només les eines que necessites: menys context i menys risc.
-- Un MCP amb accés al correu pot fer accions irreversibles: limita'l amb permisos (`gmail.readonly`), no només amb instruccions.
+- Quan una acció no es pot desfer, limita l'agent amb permisos (la carpeta compartida, les eines activades, l'abast `gmail.readonly`), no només amb instruccions.

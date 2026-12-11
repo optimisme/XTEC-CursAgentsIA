@@ -452,7 +452,7 @@ Una **eina** és una acció que el model pot cridar: llegir un arxiu, executar u
 - **Són servidors.** Un MCP és un programa que s'engega al nostre sistema (o en un servei a internet) i ofereix les seves eines a l'agent que s'hi connecta.
 - **Molts ja estan fets.** GitHub, Playwright (navegador), Google Sheets… Només cal connectar-los.
 
-Els servidors es connecten a `opencode.json`, i el codi d'un MCP propi es guarda a `.agents/mcp/`. Hi dedicarem tota la sessió 05: instal·lació, tokens, els MCP de GitHub i Playwright, i un MCP propi (`task-contract`).
+Els servidors es connecten a `opencode.json`, i el codi d'un MCP propi es guarda a `.agents/mcp/`. Hi dedicarem tota la sessió 05: instal·lació, tokens, els MCP de GitHub i Playwright, i un MCP propi (`deliveries`).
 
 | | Eina pròpia | MCP |
 |---|---|---|
@@ -553,7 +553,7 @@ En detall:
 - **Els commands** tenen el mateix problema: `agent`, `subagent` o els arguments (`$ARGUMENTS`) no s'interpreten igual a tots els programes.
 - **Els enllaços simbòlics no estan documentats a OpenCode.** Avui funcionen perquè el sistema operatiu els resol, però no hi ha cap garantia. Si un agent o una skill no apareix, comprova primer l'enllaç (`ls -l` o `Get-Item`).
 - **Cada skill es troba dues vegades.** OpenCode busca skills a `.opencode/skills/` i també a `.agents/skills/`, i amb l'enllaç són la mateixa carpeta. Són el mateix arxiu, de manera que el contingut no pot ser diferent, però no està documentat si OpenCode les compta un cop o dues. Si veus una skill repetida o un avís de nom duplicat, és per això.
-- **Arxius propis d'OpenCode dins `.agents/`.** Si fas servir plugins (veure [Eines i MCP](#7-eines-i-mcp)), OpenCode hi pot crear `package.json` i `node_modules/`. Afegeix `.agents/node_modules/` al `.gitignore`. L'MCP propi de la sessió 05 també viu aquí (`.agents/mcp/task-contract/`).
+- **Arxius propis d'OpenCode dins `.agents/`.** Si fas servir plugins (veure [Eines i MCP](#7-eines-i-mcp)), OpenCode hi pot crear `package.json` i `node_modules/`. Afegeix `.agents/node_modules/` al `.gitignore`. L'MCP propi de la sessió 05 també viu aquí (`.agents/mcp/deliveries/`).
 - **Els altres programes veuen agents amb format d'OpenCode.** Veure el primer punt: és el preu de tenir una sola carpeta.
 - **Un sol arxiu d'instruccions.** OpenCode 2 només llegeix `AGENTS.md` (OpenCode 1 feia servir `CLAUDE.md` si no n'hi havia). Claude Code llegeix `AGENTS.md` quan no hi ha cap `CLAUDE.md`; si hi són tots dos, només fa cas del `CLAUDE.md`. En un projecte antic que tingui tots dos, passa'n el contingut a `AGENTS.md` i esborra el `CLAUDE.md`.
 

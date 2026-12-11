@@ -36,7 +36,7 @@ Si una tasca no l'has pogut acabar, inclou-la igualment: explica fins on has arr
 | T2 | [02 · Harness Engineering](02%20-%20Harness%20Engineering.md) | Arnès SDD muntat de zero i una tasca validada amb tests |
 | T3 | [03 · ATD i treball autònom](03%20-%20ATD%20i%20treball%20autònom.md) | Les tasques que falten del pla i el bucle `/run-tasks`, que acaba l'aplicació |
 | T4 | [04 · Function calling i models locals](04%20-%20Function%20calling%20i%20models%20locals.md) | L'eina `cli/` amb function calling, amb el proxy i amb Ollama |
-| T5 | [05 · MCPs GitHub, Playwright i MCP propi](05%20-%20MCPs%20GitHub,%20Playwright%20i%20MCP%20propi.md) | Una issue de principi a fi, una captura amb Playwright i l'MCP `task-contract` |
+| T5 | [05 · MCPs](05%20-%20MCPs.md) | Una issue de principi a fi, una captura amb Playwright i l'MCP propi `deliveries` |
 | T6 | [06 · Serveis de Google per a agents](06%20-%20Serveis%20de%20Google%20per%20a%20agents.md) | Resum per alumne en un full de Google Sheets |
 | T7 | [07 · RAGs i serveis de dades](07%20-%20RAGs%20i%20serveis%20de%20dades.md) | Normativa al RAG local, amb la font citada |
 | T8 | [08 · Servidors d'inferència](08%20-%20Servidors%20d'inferència.md) | Comparativa de models i servidors |

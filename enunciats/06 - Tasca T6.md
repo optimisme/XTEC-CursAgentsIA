@@ -4,6 +4,8 @@
 
 **Objectiu:** que l'agent publiqui el resum per alumne en un full de càlcul.
 
+**Temps:** 35 min a classe, comptant-hi la configuració del compte de servei. Si portes fets de casa els passos de la consola de Google (veure [Compte de servei (Sheets i Drive)](../teoria/06%20-%20Serveis%20de%20Google%20per%20a%20agents.md#1-compte-de-servei-sheets-i-drive)), hi arribes amb marge; si no, la pots acabar fora de classe.
+
 La T6 **és el resultat de la pràctica** de Google Sheets (veure [Compte de servei (Sheets i Drive)](../teoria/06%20-%20Serveis%20de%20Google%20per%20a%20agents.md#1-compte-de-servei-sheets-i-drive) i [MCP de Google Sheets](../teoria/06%20-%20Serveis%20de%20Google%20per%20a%20agents.md#2-mcp-de-google-sheets)): com que l'has fet al repositori `lliuraments`, no hi ha feina a part.
 
 1. Comprova que el full «Lliuraments» té una fila per alumne i que els números són correctes.
@@ -23,4 +25,5 @@ La T6 **és el resultat de la pràctica** de Google Sheets (veure [Compte de ser
 **Ampliació (opcional):**
 
 - Crea un segon full, «Notes», i demana a l'agent dades d'exemple per a 5 alumnes amb les notes «Ex, Pr1, Pr2, Obs», els pesos a la fila 2 (40%, 20%, 20%, 20%) i una columna «Total» amb la mitjana ponderada calculada amb una **fórmula** del full.
-- Fes tu la part de Gmail (veure de [OAuth (Gmail)](../teoria/06%20-%20Serveis%20de%20Google%20per%20a%20agents.md#3-oauth-gmail) a [Una comanda per a Gmail](../teoria/06%20-%20Serveis%20de%20Google%20per%20a%20agents.md#5-una-comanda-per-a-gmail)).
+- Posa les regles del full a `AGENTS.md`: quines columnes té, que no s'esborren files i que es pregunta abans de sobreescriure una cel·la amb dades. Serveixen igual per a l'MCP que per al navegador integrat.
+- Fes la part de Gmail amb OAuth (veure de [OAuth (Gmail)](../teoria/06%20-%20Serveis%20de%20Google%20per%20a%20agents.md#3-oauth-gmail) a [Una comanda per a Gmail](../teoria/06%20-%20Serveis%20de%20Google%20per%20a%20agents.md#5-una-comanda-per-a-gmail)).
